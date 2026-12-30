@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  forms        Form[]
+  apiKeys      ApiKey[]
+}
+
+model Form {
+  id                   String       @id @default(uuid()) @db.Uuid
+  userId               String       @db.Uuid
+  name                 String
+  description          String?
+  notificationEmail    String?
+  honeypotEnabled      Boolean      @default(true)
+  captchaProvider      String?
+  captchaSecret        String?
+  allowedDomains       String[]     @default([])
+  rateLimitMax         Int?
+  autoResponderEnabled Boolean      @default(false)
+  autoResponderSubject String?
+  autoResponderMessage String?
+  webhookUrl           String?
+  redirectUrl          String?
+  allowAttachments     Boolean      @default(false)
+  spamCount            Int          @default(0)
+  active               Boolean      @default(true)
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  user                 User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  submissions          Submission[]
+
+  @@index([userId, createdAt])
+}
+
+model ApiKey {
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @db.Uuid
+  name           String
+  keyHash        String    @unique
+  prefix         String
+  environment    String    @default("production")
+  allowedDomains String[]  @default([])
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Submission {
+  id          String   @id @default(uuid()) @db.Uuid
+  formId      String   @db.Uuid
+  data        Json
+  attachments Json?
+  isSpam      Boolean  @default(false)
+  latencyMs   Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  form        Form     @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@index([formId, createdAt])
+}

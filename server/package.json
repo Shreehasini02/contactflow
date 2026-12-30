@@ -1,0 +1,31 @@
+{
+  "name": "contact-flow-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test",
+    "benchmark:status": "node scripts/benchmark-status.js",
+    "benchmark:submissions": "node scripts/benchmark-submissions.js",
+    "db:validate": "prisma validate --config prisma.config.ts",
+    "db:generate": "prisma generate --config prisma.config.ts",
+    "db:check": "node scripts/check-db.js",
+    "db:migrate": "prisma migrate deploy --config prisma.config.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1199.0",
+    "@aws-sdk/s3-request-presigner": "^3.1199.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^11.3.0",
+    "pg": "^8.23.1",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "prisma": "^7.10.1"
+  }
+}
